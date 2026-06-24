@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIGC 短视频创作实战 · 命笔孟成 — A Field Manual</title>
+<meta name="description" content="命笔孟成 · AIGC 短视频创作实战方法论。认知重塑 / Hybrid 选题 / 选题方法论 / 脚本与结构 / 定位与变现。不教工具，只教怎么想。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#070707; --bg-2:#0d0d0d; --bg-3:#111;
+  --fg:#f5f1ea; --fg-mute:#8f8a80; --fg-dim:#5a554c;
+  --line:rgba(245,241,234,.08); --line-2:rgba(245,241,234,.16);
+  --red:#e53030; --red-2:#ff4d5e; --red-soft:rgba(229,48,48,.10);
+  --maxw:1180px;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --disp:"Bebas Neue","Arial Narrow",Impact,sans-serif;
+  --serif:"Noto Serif SC",serif;
+  --body:"Space Grotesk","Noto Sans SC",-apple-system,sans-serif;
+  --cn:"Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:var(--body);font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:var(--red);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+/* scrollbar */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:#2a2a2a;border:2px solid #000}
+::-webkit-scrollbar-thumb:hover{background:var(--red)}
+
+/* ============ HELPERS ============ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;color:var(--fg-mute)}
+.kicker{font-family:var(--mono);text-transform:uppercase;letter-spacing:.28em;font-size:.7rem;color:var(--red);font-weight:700}
+.rule{height:1px;background:var(--line);border:0}
+.dim{color:var(--fg-mute)}
+.red{color:var(--red)}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.36s}
+
+/* ============ PROGRESS ============ */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--red);z-index:200}
+
+/* ============ TICKER ============ */
+.ticker{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);background:#000;overflow:hidden;white-space:nowrap;position:relative;z-index:60}
+.ticker__track{display:inline-block;padding:11px 0;animation:scroll 38s linear infinite}
+.ticker__track span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;color:var(--fg-mute)}
+.ticker__track .s{color:var(--red);margin:0 1.4em}
+.ticker__track b{color:var(--fg);font-weight:400}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ NAV ============ */
+nav{position:sticky;top:0;z-index:80;background:rgba(7,7,7,.72);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+.nav__in{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;font-weight:700}
+.brand .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.nav__menu{display:flex;gap:26px}
+.nav__menu a{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--fg-mute);position:relative;padding:4px 0;transition:color .3s}
+.nav__menu a::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:0;background:var(--red);transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.nav__menu a:hover,.nav__menu a.active{color:var(--fg)}
+.nav__menu a:hover::after,.nav__menu a.active::after{width:100%}
+.nav__status{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:.66rem;color:var(--fg-dim);display:flex;align-items:center;gap:7px}
+.nav__status .dot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 1.5s infinite}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.burger span{width:22px;height:1.5px;background:var(--fg);transition:.3s}
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:120px 0 86px;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:680px;height:680px;background:radial-gradient(circle,var(--red-soft),transparent 65%);pointer-events:none;z-index:0}
+.hero .wrap{position:relative;z-index:1}
+.hero__meta{display:flex;flex-wrap:wrap;gap:8px 26px;margin-bottom:30px}
+.hero__meta span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;color:var(--fg-mute)}
+.hero__meta b{color:var(--fg);font-weight:400}
+.hero__grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:end}
+.hero h1{font-family:var(--disp);line-height:.84;letter-spacing:.01em;font-weight:400}
+.hero h1 .l1{display:block;font-size:clamp(64px,13vw,184px);color:var(--fg)}
+.hero h1 .l2{display:block;font-size:clamp(64px,13vw,184px);color:transparent;-webkit-text-stroke:1.5px var(--fg-mute);text-stroke:1.5px var(--fg-mute)}
+.hero h1 .l2 .red{-webkit-text-stroke:1.5px var(--red);color:transparent}
+.hero__cn{font-family:var(--serif);font-weight:900;font-size:clamp(22px,3.4vw,34px);letter-spacing:.16em;margin-top:26px;color:var(--fg)}
+.hero__cn .red{color:var(--red)}
+.hero__lead{margin-top:22px;max-width:560px;color:var(--fg-mute);font-size:1.02rem;line-height:1.85}
+.hero__lead b{color:var(--fg);font-weight:500}
+.hero__side{border-left:1px solid var(--line-2);padding-left:24px}
+.hero__side .row{padding:13px 0;border-bottom:1px solid var(--line)}
+.hero__side .row:first-child{padding-top:0}
+.hero__side .k{font-family:var(--mono);text-transform:uppercase;letter-spacing:.18em;font-size:.62rem;color:var(--fg-dim);display:block;margin-bottom:4px}
+.hero__side .v{font-family:var(--disp);font-size:1.7rem;letter-spacing:.02em}
+.hero__side .v small{font-family:var(--cn);font-size:.8rem;letter-spacing:0;color:var(--fg-mute);display:block;margin-top:2px;font-weight:300}
+.hero__cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:44px}
+.btn{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;padding:13px 26px;border:1px solid var(--line-2);transition:.3s;display:inline-flex;align-items:center;gap:10px}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn--solid{background:var(--red);color:#fff;border-color:var(--red)}
+.btn--solid:hover{background:var(--red-2);border-color:var(--red-2);color:#fff}
+.hero__bar{height:3px;margin-top:48px;background:linear-gradient(90deg,var(--red),#7a0f14,var(--red-2),var(--red));background-size:300% 100%;animation:flow 6s linear infinite}
+@keyframes flow{from{background-position:0 0}to{background-position:300% 0}}
+
+/* ============ SECTION FRAME ============ */
+section{padding:96px 0;border-bottom:1px solid var(--line);position:relative}
+.sec__head{display:flex;align-items:flex-start;gap:30px;margin-bottom:54px}
+.sec__num{font-family:var(--disp);font-size:clamp(72px,11vw,150px);line-height:.8;color:var(--fg);transition:transform .5s cubic-bezier(.2,.8,.2,1),color .5s}
+.sec:hover .sec__num{transform:translateX(8px);color:var(--red)}
+.sec__titles{padding-top:6px}
+.sec__en{font-family:var(--disp);font-size:clamp(34px,5vw,62px);line-height:.92;letter-spacing:.02em}
+.sec__cn{font-family:var(--serif);font-weight:600;font-size:clamp(17px,2vw,22px);letter-spacing:.16em;color:var(--fg-mute);margin-top:8px}
+.sec__tag{margin-left:auto;font-family:var(--mono);text-transform:uppercase;letter-spacing:.18em;font-size:.66rem;color:var(--fg-dim);padding-top:14px;white-space:nowrap}
+.lede{max-width:720px;font-size:1.06rem;line-height:1.9;color:#cfcabf}
+.lede b{color:var(--fg)}.lede .red{color:var(--red);font-weight:500}
+h3.block{font-family:var(--serif);font-weight:600;font-size:1.32rem;letter-spacing:.04em;margin:54px 0 22px;display:flex;align-items:center;gap:12px}
+h3.block::before{content:"§";color:var(--red);font-family:var(--body)}
+p+p{margin-top:16px}
+.body p{color:#c8c3b8;line-height:1.9}
+.body b{color:var(--fg);font-weight:500}
+.body .red{color:var(--red)}
+
+/* ============ INDEX ============ */
+.index{padding:74px 0;border-bottom:1px solid var(--line)}
+.idx__row{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:20px;padding:26px 0;border-top:1px solid var(--line);transition:padding-left .5s cubic-bezier(.2,.8,.2,1)}
+.idx__row:last-child{border-bottom:1px solid var(--line)}
+.idx__row:hover{padding-left:18px}
+.idx__n{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--red)}
+.idx__t{display:flex;flex-direction:column;gap:3px}
+.idx__t .en{font-family:var(--disp);font-size:clamp(24px,3.6vw,40px);letter-spacing:.02em;line-height:1}
+.idx__t .cn{font-family:var(--cn);font-weight:500;font-size:.98rem;color:var(--fg-mute);letter-spacing:.04em}
+.idx__row:hover .idx__t .en{color:var(--red)}
+.idx__a{font-family:var(--mono);font-size:1.2rem;color:var(--fg-dim);transition:.3s}
+.idx__row:hover .idx__a{color:var(--red);transform:translateX(6px)}
+
+/* ============ GRIDS / CARDS ============ */
+.grid{display:grid;gap:1px;background:var(--line-2);border:1px solid var(--line-2);margin:30px 0}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.cell{background:var(--bg);padding:30px 26px}
+.cell .n{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;color:var(--red);margin-bottom:14px;text-transform:uppercase}
+.cell h4{font-family:var(--serif);font-weight:600;font-size:1.16rem;letter-spacing:.04em;margin-bottom:6px}
+.cell .sub{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--fg-dim);text-transform:uppercase;margin-bottom:14px}
+.cell p{font-size:.95rem;color:#bdb8ad;line-height:1.8}
+.cell p b{color:var(--fg)}
+
+.card{border:1px solid var(--line-2);padding:34px 30px;background:linear-gradient(180deg,#0c0c0c,#080808);position:relative;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s;margin:24px 0}
+.card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red);border-color:var(--fg-mute)}
+.card .num{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;color:var(--red);text-transform:uppercase;margin-bottom:16px}
+.card h4{font-family:var(--serif);font-weight:600;font-size:1.3rem;letter-spacing:.04em;margin-bottom:12px}
+.card p{color:#c2bdb2;font-size:.98rem}
+
+/* stat bar */
+.statbar{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-2);border:1px solid var(--line-2);margin:30px 0}
+.statbar .s{background:var(--bg);padding:30px 26px}
+.statbar .s .lab{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:12px}
+.statbar .s .big{font-family:var(--disp);font-size:2.6rem;letter-spacing:.02em;line-height:1}
+.statbar .s .big .red{color:var(--red)}
+.statbar .s p{font-size:.9rem;color:#b3aea3;margin-top:12px;line-height:1.7}
+
+/* compare device */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-2);border:1px solid var(--line-2);margin:30px 0}
+.compare .col{background:var(--bg);padding:30px 26px}
+.compare .col .h{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px;padding-left:14px;position:relative}
+.compare .col .h::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px}
+.compare .good .h{color:var(--fg)} .compare .good .h::before{background:var(--fg)}
+.compare .bad .h{color:var(--red)} .compare .bad .h::before{background:var(--red)}
+.compare ul{list-style:none}
+.compare li{padding:9px 0;border-bottom:1px solid var(--line);font-size:.95rem;color:#bdb8ad;line-height:1.6}
+.compare li:last-child{border-bottom:0}
+.compare li b{color:var(--fg)}
+
+/* formula */
+.formula{text-align:center;padding:54px 20px;margin:34px 0;border:1px solid var(--line-2);background:radial-gradient(circle at 50% 40%,var(--red-soft),transparent 70%)}
+.formula .f{font-family:var(--disp);font-size:clamp(44px,9vw,108px);line-height:1;letter-spacing:.03em}
+.formula .f .x{color:var(--red);margin:0 .15em}
+.formula .cap{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--fg-mute);margin-top:24px}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;margin:28px 0;font-size:.95rem}
+.tbl th,.tbl td{border:1px solid var(--line-2);padding:15px 18px;text-align:left;vertical-align:top}
+.tbl th{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-mute);background:var(--bg-2);font-weight:400}
+.tbl td{color:#c8c3b8}
+.tbl td b{color:var(--fg)} .tbl td .red{color:var(--red);font-family:var(--disp);font-size:1.15rem;letter-spacing:.02em}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ladder / steps */
+.steps{counter-reset:st;margin:30px 0}
+.steps .st{display:grid;grid-template-columns:64px 1fr;gap:22px;padding:24px 0;border-top:1px solid var(--line);align-items:start}
+.steps .st:last-child{border-bottom:1px solid var(--line)}
+.steps .st::before{counter-increment:st;content:counter(st,decimal-leading-zero);font-family:var(--disp);font-size:2.4rem;color:var(--red);line-height:.8}
+.steps .st h4{font-family:var(--serif);font-weight:600;font-size:1.18rem;letter-spacing:.04em;margin-bottom:6px}
+.steps .st p{color:#bdb8ad;font-size:.96rem}
+
+/* evolution chain */
+.chain{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0}
+.chain .node{border:1px solid var(--line-2);padding:11px 16px;font-family:var(--cn);font-size:.92rem;letter-spacing:.04em;transition:.3s}
+.chain .node:hover{border-color:var(--red);color:var(--red)}
+.chain .arr{color:var(--red);font-family:var(--mono)}
+
+/* timeline (case) */
+.timeline{margin:28px 0;border-left:1px solid var(--line-2);padding-left:0}
+.timeline .ev{display:grid;grid-template-columns:90px 1fr;gap:20px;padding:18px 0 18px 24px;border-bottom:1px solid var(--line);position:relative}
+.timeline .ev:last-child{border-bottom:0}
+.timeline .ev::before{content:"";position:absolute;left:-4.5px;top:24px;width:8px;height:8px;background:var(--red);border-radius:50%}
+.timeline .t{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--red)}
+.timeline .d{color:#c2bdb2;font-size:.96rem;line-height:1.75}
+.timeline .d b{color:var(--fg)}
+
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line-2);padding:7px 13px;transition:.3s;color:var(--fg-mute)}
+.tag:hover{border-color:var(--red);color:var(--red)}
+
+/* callout */
+.callout{border:1px solid var(--line-2);border-left:3px solid var(--red);padding:24px 28px;margin:28px 0;background:var(--red-soft)}
+.callout .lab{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.callout p{color:#d8d3c8;font-size:1rem;line-height:1.8}
+.callout p b{color:var(--fg)}
+
+/* breakout manifesto band */
+.breakout{border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);background:#000;padding:90px 0;text-align:center;position:relative;overflow:hidden}
+.breakout::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:760px;height:420px;background:radial-gradient(ellipse,var(--red-soft),transparent 70%)}
+.breakout .wrap{position:relative}
+.breakout .q{font-family:var(--serif);font-weight:600;font-size:clamp(24px,4.4vw,52px);line-height:1.38;letter-spacing:.03em;max-width:920px;margin:0 auto}
+.breakout .q .red{color:var(--red)}
+.breakout .cap{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--fg-mute);margin-top:30px}
+
+/* manifesto list */
+.laws{margin:40px 0 0}
+.law{display:grid;grid-template-columns:90px 1fr;gap:26px;padding:30px 0;border-top:1px solid var(--line-2);align-items:start}
+.law .r{font-family:var(--disp);font-size:2.6rem;color:var(--red);line-height:.8;letter-spacing:.04em}
+.law h4{font-family:var(--serif);font-weight:600;font-size:1.3rem;letter-spacing:.05em;margin-bottom:8px}
+.law p{color:#bdb8ad;font-size:.98rem;line-height:1.8}
+.law p b{color:var(--fg)}
+
+/* footer */
+footer{padding:80px 0 56px;background:#000}
+.foot__top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;padding-bottom:48px;border-bottom:1px solid var(--line)}
+.foot__brand .mark{font-family:var(--disp);font-size:2rem;letter-spacing:.04em}
+.foot__brand p{color:var(--fg-mute);font-size:.9rem;margin-top:12px;max-width:280px;line-height:1.7}
+.foot__col h5{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:16px}
+.foot__col a,.foot__col span{display:block;font-size:.9rem;color:var(--fg-mute);padding:5px 0;transition:.3s}
+.foot__col a:hover{color:var(--red)}
+.foot__bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-top:30px;align-items:center}
+.foot__bottom .mono{font-size:.64rem;letter-spacing:.16em}
+.foot__sign{font-family:var(--serif);font-weight:600;font-size:1.04rem;letter-spacing:.04em;color:var(--fg);max-width:560px;line-height:1.6}
+.foot__sign .red{color:var(--red)}
+
+/* cursor */
+.cursor{position:fixed;width:26px;height:26px;border:1px solid var(--red);border-radius:50%;pointer-events:none;z-index:300;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s;mix-blend-mode:difference;left:-50px}
+.cursor.big{width:54px;height:54px;background:rgba(229,48,48,.12)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:880px){
+  .hero__grid{grid-template-columns:1fr}
+  .hero__side{border-left:0;border-top:1px solid var(--line-2);padding-left:0;padding-top:24px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .foot__top{grid-template-columns:1fr 1fr}
+  .cursor{display:none}
+}
+@media(max-width:640px){
+  .wrap{padding:0 18px}
+  .nav__menu{display:none}
+  .burger{display:flex}
+  .nav__status{display:none}
+  .nav__menu.open{display:flex;position:absolute;top:62px;left:0;right:0;flex-direction:column;background:rgba(7,7,7,.97);padding:18px 20px;gap:16px;border-bottom:1px solid var(--line-2)}
+  .sec__head{flex-wrap:wrap;gap:14px}.sec__tag{margin-left:0}
+  .g2,.g3,.g4,.statbar,.compare{grid-template-columns:1fr}
+  .steps .st,.law,.timeline .ev{grid-template-columns:1fr;gap:8px}
+  .hero h1 .l1,.hero h1 .l2{font-size:clamp(52px,17vw,90px)}
+  .foot__top{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="cursor" id="cursor"></div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker__track" id="ticker">
+    <span><b>AI 只是工具，内容为王</b><i class="s">✦</i>回归人类本身<i class="s">✦</i><b>点子不重要，呈现最重要</b><i class="s">✦</i>A × B = 爆款<i class="s">✦</i><b>你是导演，AI 是助理</b><i class="s">✦</i>审美是看出来的，不是听出来的<i class="s">✦</i><b>辨识度是长出来的</b><i class="s">✦</i>所有的变现都是结果，不是目标<i class="s">✦</i></span>
+    <span aria-hidden="true"><b>AI 只是工具，内容为王</b><i class="s">✦</i>回归人类本身<i class="s">✦</i><b>点子不重要，呈现最重要</b><i class="s">✦</i>A × B = 爆款<i class="s">✦</i><b>你是导演，AI 是助理</b><i class="s">✦</i>审美是看出来的，不是听出来的<i class="s">✦</i><b>辨识度是长出来的</b><i class="s">✦</i>所有的变现都是结果，不是目标<i class="s">✦</i></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap nav__in">
+    <div class="brand"><span class="dot"></span>命笔孟成 · AIGC 创作课</div>
+    <div class="nav__menu" id="menu">
+      <a href="#m01">认知</a>
+      <a href="#m02">HYBRID</a>
+      <a href="#m03">选题</a>
+      <a href="#m04">脚本</a>
+      <a href="#m05">变现</a>
+      <a href="#manifesto">铁律</a>
+    </div>
+    <div class="nav__status"><span class="dot"></span>S1 赛季 · 进行中</div>
+    <div class="burger" id="burger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero__meta">
+      <span>FIELD MANUAL <b>Nº01</b></span>
+      <span>EDITION <b>2026.06</b></span>
+      <span>RUNTIME <b>43:56</b></span>
+      <span>MODULES <b>05</b></span>
+      <span>讲者 <b>命笔孟成</b></span>
+    </div>
+    <div class="hero__grid">
+      <div>
+        <h1>
+          <span class="l1">CONTENT</span>
+          <span class="l2">IS <span class="red">KING.</span></span>
+        </h1>
+        <div class="hero__cn">内容为王 · <span class="red">回归人类本身</span></div>
+        <p class="hero__lead">不教工具，不教提示词，不教调参——<b>这些变得太快，明天就过时</b>。今天讲的是人的部分：你怎么想、怎么判断、怎么让你做的东西有人看。<b>因为人性不会过时。</b>一套踩了无数坑总结出来的实战方法论。</p>
+        <div class="hero__cta">
+          <a href="#m01" class="btn btn--solid">进入正文 <span>↓</span></a>
+          <a href="#manifesto" class="btn">五条铁律 <span>→</span></a>
+        </div>
+      </div>
+      <aside class="hero__side">
+        <div class="row"><span class="k">PEAK 单条播放</span><span class="v">4000万<small>《北进行者》赛博朋克</small></span></div>
+        <div class="row"><span class="k">CORE 公式</span><span class="v">A × B<small>趋势 × 你的储备 = 爆款</small></span></div>
+        <div class="row"><span class="k">LADDER 注意力</span><span class="v">2 · 5 · 15<small>秒级关卡模型</small></span></div>
+        <div class="row"><span class="k">FORM 形态</span><span class="v">实战方法论<small>非理论 · 全案例支撑</small></span></div>
+      </aside>
+    </div>
+    <div class="hero__bar"></div>
+  </div>
+</header>
+
+<!-- INDEX -->
+<div class="index">
+  <div class="wrap">
+    <div class="kicker reveal" style="margin-bottom:28px">INDEX OF MODULES — 五大板块</div>
+    <a class="idx__row reveal" href="#m01"><span class="idx__n">Nº01</span><span class="idx__t"><span class="en">COGNITION</span><span class="cn">认知重塑 · AI 是工具，内容为王</span></span><span class="idx__a">→</span></a>
+    <a class="idx__row reveal" href="#m02"><span class="idx__n">Nº02</span><span class="idx__t"><span class="en">THE HYBRID ENGINE</span><span class="cn">Hybrid 选题原理 · 爆款发动机</span></span><span class="idx__a">→</span></a>
+    <a class="idx__row reveal" href="#m03"><span class="idx__n">Nº03</span><span class="idx__t"><span class="en">TARGETING</span><span class="cn">选题方法论 · 先认识自己再找靶子</span></span><span class="idx__a">→</span></a>
+    <a class="idx__row reveal" href="#m04"><span class="idx__n">Nº04</span><span class="idx__t"><span class="en">SCRIPT &amp; STRUCTURE</span><span class="cn">脚本与结构 · 整节课最硬的干货</span></span><span class="idx__a">→</span></a>
+    <a class="idx__row reveal" href="#m05"><span class="idx__n">Nº05</span><span class="idx__t"><span class="en">POSITION &amp; MONEY</span><span class="cn">账号定位与变现 · 抓住 S1 赛季</span></span><span class="idx__a">→</span></a>
+  </div>
+</div>
+
+<!-- ===== MODULE 01 ===== -->
+<section id="m01" class="sec">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div class="sec__num">01</div>
+      <div class="sec__titles"><div class="sec__en">COGNITION</div><div class="sec__cn">认知重塑</div></div>
+      <div class="sec__tag">MODULE 01 / 05</div>
+    </div>
+    <p class="lede reveal">我一开始做 AIGC，脑子里有个很牛的世界观，觉得只要做出来就一定能爆。结果发了三四条，每条播放量两三百，<b>根本没人看</b>。这是典型的<span class="red">当局者迷</span>——你用行业内的眼光看觉得分镜逻辑好、画面精致，但普通观众压根不在乎你是不是 AI 生成的。</p>
+
+    <h3 class="block reveal">观众只在乎三件事</h3>
+    <div class="grid g3 reveal">
+      <div class="cell"><div class="n">01 / FUN</div><h4>有不有趣</h4><p>值不值得我花时间看下去——这是第一道闸门。</p></div>
+      <div class="cell"><div class="n">02 / EMOTION</div><h4>情绪价值</h4><p>能不能让我笑、让我哭、让我有共鸣。</p></div>
+      <div class="cell"><div class="n">03 / VALUE</div><h4>学到东西</h4><p>看完有没有收获。这三件事一件都占不上，画面再精美也跑不出去。</p></div>
+    </div>
+    <div class="body reveal">
+      <p>现在看到精美画面的成本有多低？随便点开一个网站就能免费看几个亿制作成本的电影。你的 AIGC 作品再好看，<b>能好看过漫威、好看过新海诚吗？</b>AIGC 是基于现有视频素材训练的，再厉害也无法脱离传统影视框架——本质是<b>传统技术的平替</b>。所以单纯的画面精美早已不是竞争优势。</p>
+    </div>
+
+    <h3 class="block reveal">两个我亲历的坑</h3>
+    <div class="reveal">
+      <div class="card sec">
+        <div class="num">坑 01 — 自我感动</div>
+        <h4>「我的想法太牛了，别人肯定也觉得牛」</h4>
+        <p>发出来就是没数据，然后开始怀疑：是不是我不行？是不是平台限流？其实都不是。站在纯观众角度，他不会想"这谁做的好牛"，只会想"这视频有意思吗"。</p>
+      </div>
+      <div class="card sec">
+        <div class="num">坑 02 — 深耕技术</div>
+        <h4>花一个月做打斗 Demo，被新模型一句话吊打</h4>
+        <p>Seedance 2.0 出来时打斗没人做得好，我潜心研究、天天抽卡调参。作品做到一半，新模型横空出世，<b>随便一句话生成的就吊打了我辛苦抽卡的旧时代残次品</b>。一个月全打水漂。从此我不再深耕任何单一技术领域。</p>
+      </div>
+    </div>
+
+    <div class="callout reveal">
+      <div class="lab">核心观点 · 第一条</div>
+      <p><b>回归人类本身，专注 AI 无法做到的事。</b>你的竞争对手不是其他 AIGC 创作者，而是抖音上的所有内容创作者。AI 能替代画师、替代摄影、替代重复劳动，但替代不了<span class="red">讲故事</span>——编剧是最不会受 AI 冲击的职业，因为编剧是人类的心灵按摩师。</p>
+    </div>
+  </div>
+</section>
+
+<!-- BREAKOUT 1 -->
+<div class="breakout reveal">
+  <div class="wrap">
+    <div class="q">AI 是一个怪异的中间节点：<br/>你最终想要视频，<span class="red">可整个过程你都在打字。</span></div>
+    <div class="cap">// 把精力放在研究人类情感，而不是研究 AI 怎么用 //</div>
+  </div>
+</div>
+
+<!-- ===== MODULE 02 ===== -->
+<section id="m02" class="sec">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div class="sec__num">02</div>
+      <div class="sec__titles"><div class="sec__en">THE HYBRID ENGINE</div><div class="sec__cn">Hybrid 选题原理</div></div>
+      <div class="sec__tag">MODULE 02 / 05</div>
+    </div>
+    <p class="lede reveal">这个板块必须单独拎出来讲，因为它是你<span class="red">创造爆款的发动机</span>。没有它，后面方法论讲再多都是空的。先说残酷现实：<b>单一元素的内容今天几乎不可能火了</b>——光做美女不行、光做机甲不行、光做修仙不行，都被做烂了，观众早就审美疲劳。</p>
+
+    <div class="formula reveal">
+      <div class="f">A <span class="x">×</span> B <span class="x">=</span> 爆款</div>
+      <div class="cap">元素 A × 元素 B = 全新的观看体验</div>
+    </div>
+
+    <h3 class="block reveal">世界级爆款，底层都是 Hybrid</h3>
+    <div class="reveal">
+    <table class="tbl">
+      <thead><tr><th>元素 A</th><th>元素 B</th><th>= 产物</th></tr></thead>
+      <tbody>
+        <tr><td><b>刀剑</b></td><td><b>星辰大海</b></td><td><span class="red">星球大战</span> — 一帮人拿剑在太空飞船里对打</td></tr>
+        <tr><td><b>刀剑</b></td><td><b>战术装备</b></td><td><span class="red">赛博朋克 2077</span> — 未来世界里握一把武士刀的错位感</td></tr>
+        <tr><td><b>修仙</b></td><td><b>星辰大海</b></td><td><span class="red">星辰变</span> — 把修仙搬到宇宙里去</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="body reveal"><p>它们不是天才一拍脑袋想出来的，而是<b>无数元素碰撞结合的结果</b>。操作公式里，A 更接近当下趋势的爆款元素（你去捕捉的最猛 trend），B 是你自己靠认知排列组合出来的储备、领域、风格。</p>
+    <p>"没有自己的 B 怎么办？"——不用刻意找。你只要持续做内容，账号就会自然长出一层属性，那就是你的 B。聪明的创作者不是在等下一个大趋势，而是<b>在现有趋势里不断换新的 B</b>。</p></div>
+
+    <h3 class="block reveal">演化案例 · A 固定，B 不断迭代</h3>
+    <div class="chain reveal">
+      <span class="node">邵氏 × 二次元</span><span class="arr">→</span>
+      <span class="node">邵氏 × 猫</span><span class="arr">→</span>
+      <span class="node">邵氏 × 互联网老梗</span><span class="arr">→</span>
+      <span class="node">邵氏 × 美女 × 猫</span>
+    </div>
+    <div class="body reveal"><p>邵氏成二次元，把童年回忆撞在一起，情绪直接拉满；做多了不火，就保留"邵氏"换 B——邵氏成猫、邵氏成"雪山救狐狸"的老梗反转……这一个元素养活了无数创作者。我那条 <b>4000 万播放的《北进行者》</b>就是：<span class="red">陈泽（当时最猛的 A）× 赛博朋克（我的 B）</span>。</p></div>
+
+    <h3 class="block reveal">高级用法 · 双层 Hybrid 配方</h3>
+    <div class="compare reveal">
+      <div class="col good"><div class="h">视觉 Hybrid → 解决前 2 秒</div><ul>
+        <li>第一秒让观众"<b>卧槽这是什么玩意儿</b>"——视觉冲击</li>
+        <li>《北进行者》：让陈泽变身妖娆形象，透视装＋恶魔角＋剪刀手爱德华同款</li>
+        <li><b>网红效应 × 赛博朋克 × 剪刀手</b>，三层视觉元素撞一起，2 秒完播率就有了</li>
+      </ul></div>
+      <div class="col bad"><div class="h">叙事 Hybrid → 解决前 15 秒</div><ul>
+        <li>15 秒内让观众"<b>卧槽还能这样？</b>"——叙事反转</li>
+        <li>"手术成功率只有 10%……好消息是我前面已经致死 9 个了"</li>
+        <li><b>医疗严肃 × 荒诞段子</b>的反差，两个"卧槽"叠加，留存率就上去了</li>
+      </ul></div>
+    </div>
+
+    <h3 class="block reveal">怎么判断一个 Hybrid 是好是坏？</h3>
+    <div class="grid g2 reveal">
+      <div class="cell"><div class="n">见过的 · 还能做</div><h4>大爆款公式</h4><p>如"邵氏成什么"，还有新作品产出、还能继续挖。<b>这是机会。</b></p></div>
+      <div class="cell"><div class="n">见过的 · 别碰</div><h4>烂大街失效</h4><p>如早期"美女成机甲"，大家看到就不想看了。但"韩国女团开机甲"把 B 更新了一下又爆——推陈出新。</p></div>
+      <div class="cell"><div class="n">没见过 · 值得挖</div><h4>充满潜力</h4><p>这就是你的机会，值得深挖。</p></div>
+      <div class="cell"><div class="n">没见过 · 伪命题</div><h4>没人觉得好看</h4><p>这种就是伪命题。怎么区分？<b>只能靠平时积累的审美和判断，没有捷径。</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BREAKOUT 2 -->
+<div class="breakout reveal">
+  <div class="wrap">
+    <div class="q">莎士比亚已经把所有故事讲完了，<br/><span class="red">但人们依旧想看新的故事。</span></div>
+    <div class="cap">// 点子从来都不重要，重要的是呈现 · YOU DON'T NEED A NEW STORY //</div>
+  </div>
+</div>
+
+<!-- ===== MODULE 03 ===== -->
+<section id="m03" class="sec">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div class="sec__num">03</div>
+      <div class="sec__titles"><div class="sec__en">TARGETING</div><div class="sec__cn">选题方法论</div></div>
+      <div class="sec__tag">MODULE 03 / 05</div>
+    </div>
+    <p class="lede reveal">做任何内容都应该<b>先找好靶子再射箭</b>。但找靶子之前还要多一步——你得先知道自己是个什么东西：左撇子还是右撇子？喜欢复合弓还是反曲弓？</p>
+
+    <h3 class="block reveal">三步走 · 顺序不能反</h3>
+    <div class="steps reveal">
+      <div class="st"><div><h4>认识自己</h4><p>吃饭吃不出好赖的人当不了好厨子。我的受众 90% 是 18–30 岁男性，我自己也是——<b>我不需要做用户画像，我自己就是用户画像。</b>你的热情和专注，就是别人没有的优势。</p></div></div>
+      <div class="st"><div><h4>找到同好</h4><p>去混圈子，看同好在看什么、聊什么，你自然就知道他们想要什么。不需要正式的受众调研——<b>你的感受就是你受众的感受。</b></p></div></div>
+      <div class="st"><div><h4>找靶子射箭</h4><p>我每天至少花两小时<b>有目的地</b>刷抖音，专找<span class="red">发布少于两天、点赞几十万</span>的作品——发得短、赞很高，说明正在上升期，还在跑、还有空间。</p></div></div>
+    </div>
+
+    <div class="callout reveal">
+      <div class="lab">独家方法 · 破圈信号捕捉法</div>
+      <p>刷抖音大部分时间你被困在自己的信息茧房里。但偶尔会刷到<b>完全不在你圈子里</b>的内容——这时要特别留意：它能打破圈层进入你的茧房，说明<span class="red">它正在破圈</span>，很快也会进别人的茧房。<b>连你这个圈外人都刷到了，说明传播力已经很强。</b></p>
+    </div>
+    <div class="body reveal"><p>我曾刷到加油站一个痴儿，被妈妈说"穿上齐天大圣的衣服就不会饿肚子"，从此一直穿着孙悟空服装在加油站附近流浪——情绪触动极强。我当即判断它会破圈，趁热做了一条<b>西游记情绪切片，三四百万播放</b>。注意：我不是等热点火了才做，而是<b>热点刚出现就捕捉到</b>，这个时间差非常关键。</p></div>
+
+    <h3 class="block reveal">西游记起号四原则 · 任何选题都能用它检验</h3>
+    <div class="grid g4 reveal">
+      <div class="cell"><div class="n">检验 01</div><h4>认知门槛低</h4><p>观众脑子很懒，比起全新事物更愿接受已有认知的东西，再看它如何被二次演绎。</p></div>
+      <div class="cell"><div class="n">检验 02</div><h4>高概念</h4><p>一句话让人瞬间理解又建立期待——"AI 做的西游记，让我看看能做成啥样"。</p></div>
+      <div class="cell"><div class="n">检验 03</div><h4>情绪驱动</h4><p>童年百看不厌，击中情绪。点赞、评论、收藏、转发全是情绪驱动的。</p></div>
+      <div class="cell"><div class="n">检验 04</div><h4>剧集形式</h4><p>观众想看下一集就会关注你，涨粉速度远超其他形式。</p></div>
+    </div>
+    <div class="callout reveal">
+      <div class="lab">四问检验法</div>
+      <p>拿到一个选题就问自己：能快速理解吗？能建立期待吗？能触动情绪吗？能形成连续观看吗？<b>四个都打勾，这选题就很有潜力。</b>但复刻只是短期手段——真正重要的是把爆款思维内化，把没消散的热梗融进自己的视频，让观众觉得"<span class="red">这人跟我一个圈子，他懂我</span>"，这就是狗哨。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODULE 04 ===== -->
+<section id="m04" class="sec">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div class="sec__num">04</div>
+      <div class="sec__titles"><div class="sec__en">SCRIPT &amp; STRUCTURE</div><div class="sec__cn">脚本与结构</div></div>
+      <div class="sec__tag">MODULE 04 / 05 · 最硬干货</div>
+    </div>
+    <p class="lede reveal">我把观众的注意力拆成<span class="red">三个关卡</span>，每个关卡任务都不一样。观众刷抖音时手指几乎是自动的，只有极短的窗口能让他暂停。</p>
+
+    <h3 class="block reveal">2 · 5 · 15 注意力阶梯</h3>
+    <div class="grid g3 reveal">
+      <div class="cell"><div class="n">前 2 秒 · 第一印象</div><h4>抓住瞬间注意力</h4><p>画面不能平、不能粗糙，最好<b>不是静态、不是固定镜头</b>。运动镜头能调动动态视觉，让原本涣散的注意力集中那么一下——这"一下"在短视频里影响巨大。</p></div>
+      <div class="cell"><div class="n">前 5 秒 · 归类 + 冲突</div><h4>建立归类认知</h4><p>观众用脑里的库存来对比归类这条视频。5 秒内要给出<b>画面感、故事感、冲突</b>，给他一个继续看下去的理由。</p></div>
+      <div class="cell"><div class="n">前 15 秒 · 二选一</div><h4>高概念 or 情绪高潮</h4><p>要么给一个触动情绪的点，要么建立一个高概念，<b>没有第三个选择</b>。长视频里，15 秒要让观众清楚知道接下来能看到什么。</p></div>
+    </div>
+
+    <h3 class="block reveal">高概念 · 好莱坞通用手法</h3>
+    <div class="body reveal"><p>用<b>一句话</b>概括你的故事，且足以让观众建立期待。这个故事最好不是全新的——观众听完一句话，脑子里就有了大概认知。观看动机于是从"<span class="dim">我要看个我根本不了解的东西</span>"（冷启动）变成"<span class="red">这个我好像看过类似的，我要验证一下</span>"（热启动）。后者强得多，因为观众已有参照系。</p></div>
+    <div class="compare reveal">
+      <div class="col good"><div class="h">案例 · 断魂枪</div><ul>
+        <li>高概念 = <b>身份错位</b></li>
+        <li>"这世界的人变成了机器人，机器人变成了人。某些机器人发明了人类，人类将对机器人社会造成毁灭性冲击。"</li>
+        <li>一听就懂，且充满好奇</li>
+      </ul></div>
+      <div class="col good"><div class="h">案例 · 北进行者</div><ul>
+        <li>高概念 = <b>速通 2077</b></li>
+        <li>"失去了一切的少年，获得了抗衡公司的力量，现在他要单挑整个资本。"</li>
+        <li>玩过 2077 的一听就懂，没玩过的一听也有期待</li>
+      </ul></div>
+    </div>
+
+    <h3 class="block reveal">珍珠穿线工作流</h3>
+    <div class="body reveal"><p>我脑子里平时积累大量闪光的碎片——一个画面、一句台词、一个梗、一个金句、一个概念，这些就是<b>珍珠</b>。创作时挑出几颗颜色匹配的，用叙事逻辑串起来。写《断魂枪》时最初丢出的珍珠：机器人演绎酒桌文化、机器人演绎相亲（"有车有房吗、年收入多少"）、机器人演绎迷信（放生矿泉水）、机器人演绎内卷（苦读十几年只为进公司 996）……</p></div>
+    <div class="callout reveal">
+      <div class="lab">关键</div>
+      <p>串珍珠的关键不是珍珠本身，而是<b>它的串法</b>。<span class="red">一盘散乱的珍珠什么都不是，一盘有逻辑的珍珠，就是珍珠项链。</span>如何判断串得好不好？直接丢给朋友问——创作过程一定要有几个能真诚给你反馈的"第一观众"。</p>
+    </div>
+
+    <h3 class="block reveal">AI 到底怎么用</h3>
+    <div class="body reveal"><p>现阶段 AI 生成的脚本远没到能直接用的程度——直接拿去用，<b>完全没有人味、同质化严重、数据一定很糟</b>，因为所有人都在用同样的 AI。我的真实用法：让 AI 帮我产出更多珍珠，它给的大部分不能用，但每次看完"不能用的"，我脑子里就会蹦出新珍珠——<b>那些蹦出来的才是真正的好东西</b>。</p></div>
+    <div class="breakout reveal" style="margin:30px 0;padding:60px 0;border:1px solid var(--line-2)">
+      <div class="wrap">
+        <div class="q" style="font-size:clamp(22px,3.6vw,40px)">AI 不是给你正确答案的工具，<br/><span class="red">AI 是帮你排除错误答案的工具。</span></div>
+        <div class="cap">// 你是导演，AI 是你的助理 · 顺序不能反 //</div>
+      </div>
+    </div>
+
+    <h3 class="block reveal">逐分钟自审 · 每场戏双重检验</h3>
+    <div class="compare reveal">
+      <div class="col good"><div class="h">合格的戏 · 两个都要</div><ul>
+        <li><b>① 推剧情</b> — 有功能性，往前走</li>
+        <li><b>② 不滑走</b> — 给悬念 / 爽点 / 视觉奇观 / 冲突 / 笑点</li>
+      </ul></div>
+      <div class="col bad"><div class="h">失败的戏</div><ul>
+        <li>只推剧情、不防滑走 → 观众觉得<b>无聊</b></li>
+        <li>只防滑走、不推剧情 → 观众觉得<b>混乱</b></li>
+      </ul></div>
+    </div>
+    <div class="callout reveal">
+      <div class="lab">方法 · 后脑勺的第三只眼</div>
+      <p>想象有一只额外的眼睛悬浮在你后脑勺，以<b>纯粹观众的眼光</b>（不是创作者、不是行业内）审视每一分钟。一直问："如果这是我刷到的任意一条内容，我的注意力如此宝贵，<span class="red">我凭什么要留下？</span>"</p>
+    </div>
+
+    <h3 class="block reveal">实拆 · 《北进行者》开场 1–3 分钟</h3>
+    <div class="timeline reveal">
+      <div class="ev"><div class="t">任务</div><div class="d"><b>建立世界观</b>（借鉴 2077）：虎夫人曾是公司高管，不接受吃人的极端资本主义，发明一副让普通人也能拥有精英机能的眼镜——本质是<b>技术平权</b>。公司派两人来谈判收购专利。</div></div>
+      <div class="ev"><div class="t">巧思 ①</div><div class="d"><b>致敬《教父》</b>：构图、色调、场景都用教父的设置，观众一看就有"在搞大场面"的感觉，气氛瞬间立住。</div></div>
+      <div class="ev"><div class="t">巧思 ②</div><div class="d"><b>用脑袋说话</b>：虎夫人是高度改造人、全身可拆卸，开场不是她坐着说话，而是下属抱着她的一颗脑袋在说话——很怪很有趣，观众不会滑走。</div></div>
+      <div class="ev"><div class="t">变奏</div><div class="d">聊几句后<b>尽快制造冲突</b>：让公司一人不耐烦掀桌，谈判破裂，打破节奏。</div></div>
+      <div class="ev"><div class="t">爽点</div><div class="d">虎夫人散落各处的肢体<b>飞回组装</b>、变形出手枪（类似钢铁侠那种耍帅）。前面已埋小孩拿她手脚当玩具的伏笔——<b>不是凭空出现，是有铺垫的</b>。</div></div>
+    </div>
+
+    <h3 class="block reveal">结尾铁律 · 很多人不知道</h3>
+    <div class="compare reveal">
+      <div class="col bad"><div class="h">1 分钟内 · 别强化结尾</div><ul>
+        <li>一旦观众意识到要结束，就觉得后面没营养，<b>直接滑走 → 拉高跳出率</b></li>
+        <li>别加结尾标语、别加滚屏弹幕、别加"谢谢观看"</li>
+        <li>这些都在告诉观众：我要结束了，你可以滑走了</li>
+      </ul></div>
+      <div class="col good"><div class="h">正确做法</div><ul>
+        <li>短视频<b>戛然而止</b>——在观众还没意识到要看完时就结束</li>
+        <li>1 分钟以上按剧本走，<b>有高潮就走高潮的结尾</b></li>
+        <li>没高潮也别让结尾过于平淡</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODULE 05 ===== -->
+<section id="m05" class="sec">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div class="sec__num">05</div>
+      <div class="sec__titles"><div class="sec__en">POSITION &amp; MONEY</div><div class="sec__cn">账号定位与变现</div></div>
+      <div class="sec__tag">MODULE 05 / 05</div>
+    </div>
+    <p class="lede reveal">这个模块现实一点，聊聊怎么赚钱。先说<b>辨识度</b>——很多人想靠独特画风建立辨识度，但 AIGC 最大的特点是<span class="red">风格复刻的门槛无限接近于零</span>。</p>
+
+    <div class="compare reveal">
+      <div class="col bad"><div class="h">假辨识度 · 画风</div><ul>
+        <li>蔡岛的"浮光"开源后，最终幻想 3D 风格<b>满大街都是了</b></li>
+        <li>那只是一套提示词、一句话，够不上技术壁垒，别人随时能反推</li>
+        <li>早期割韭菜的课就在卖提示词——那不是你的东西</li>
+      </ul></div>
+      <div class="col good"><div class="h">真辨识度 · 长出来的</div><ul>
+        <li>为什么认得出昆汀、诺兰、韦斯·安德森的风格？</li>
+        <li>因为<b>你是个复杂的人</b>：台词设计、镜头审美、剪辑习惯、音乐爱好都不同</li>
+        <li><span class="red">你只要去做，做了就会有辨识度</span>——再让市场验证它好不好</li>
+      </ul></div>
+    </div>
+
+    <h3 class="block reveal">发完每条视频，盯紧三个指标</h3>
+    <div class="statbar reveal">
+      <div class="s"><div class="lab">看开头</div><div class="big">2<span class="red">″</span> 跳出率</div><p>超过 <b>30%</b> 就说明开头有问题——前 2 秒的视觉冲击、运动镜头、信息量没做到位，下条必须调整开头。</p></div>
+      <div class="s"><div class="lab">看中段最弱点</div><div class="big">跳出<span class="red">峰值</span></div><p>观众从哪个点跳出最多。那里有个日后要避免的错误：可能节奏太慢、信息断掉、或讲了观众不感兴趣的东西。</p></div>
+      <div class="s"><div class="lab">看整体水平 · 最重要</div><div class="big">完<span class="red">播率</span></div><p>直接决定作品能否进入下一个流量池。完播率低 = 整体节奏、结构、内容都有问题，不是某一处。</p></div>
+    </div>
+    <div class="body reveal"><p>三个指标环环相扣：2 秒跳出率看开头，跳出峰值看中段最弱点，完播率看整体。<b>每发一条就这样复盘一次，能力才提升得快。</b>今年的抖音更看重完播率和评论，这套去中心化机制还算公平——作品不差却没流量的情况基本不会出现。</p></div>
+
+    <h3 class="block reveal">三条变现路径 · 选一条适合你的</h3>
+    <div class="reveal">
+      <div class="card sec"><div class="num">路径 01 — 自媒体</div><h4>自己做内容，自己在抖音发</h4><p>这条路已走通。三个变现板块：<b>商单</b>（数据够了品牌方通过<span class="red">星图</span>找你，自己定价对接）、<b>活动</b>（平台比赛、官方运营群邀约，有奖金）、<b>伙伴计划</b>（按播放量结算，越高收入越高）。都依赖账号数据——<b>变现是结果，不是目标。</b></p></div>
+      <div class="card sec"><div class="num">路径 02 — 承制短剧</div><h4>加入工作室或自建团队</h4><p>需要对接资源和商业基础。红果、点众这些主流短剧平台走<b>评级制度</b>、很看重剧本，但好剧本已被厉害的漫剧公司抢光，<b>现在进场有点晚、喝不到汤</b>。也可像蔡岛那样自己做自己发——力大砖飞，用画面和镜头实力硬破圈（更接近自媒体）。</p></div>
+      <div class="card sec"><div class="num">路径 03 — 工具研发</div><h4>研究 AI 工具 / 模型 / 自动化工作流</h4><p>如果你爱钻研、能搞出名堂、有自己的资源，能接很多<b>单价不高但做起来轻松</b>的单子。<span class="red">有条件的话，这条其实最挣钱。</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MANIFESTO ===== -->
+<section id="manifesto" class="sec" style="background:#000">
+  <div class="wrap">
+    <div class="kicker reveal" style="margin-bottom:18px">THE FIVE LAWS — 全课五条铁律</div>
+    <div class="sec__en reveal" style="font-size:clamp(38px,7vw,84px);margin-bottom:8px">MANIFESTO.</div>
+    <div class="laws">
+      <div class="law reveal"><div class="r">I</div><div><h4>AI 只是工具，内容为王</h4><p>回归人类本身，不要迷信技术。<b>技术会迭代，但人性不会。</b>你的竞争对手是抖音上所有内容创作者。</p></div></div>
+      <div class="law reveal"><div class="r">II</div><div><h4>Hybrid 是爆款发动机</h4><p><b>A × B = 爆款。</b>A 是当下最猛的趋势元素，B 是你自己排列组合出的储备。视觉 Hybrid 解决前 2 秒，叙事 Hybrid 解决前 15 秒。点子不重要，呈现最重要。</p></div></div>
+      <div class="law reveal"><div class="r">III</div><div><h4>先认识自己，再找靶子</h4><p>定位 → 同好 → 选题，<b>顺序不能反</b>。用破圈信号捕捉法，用西游记四原则检验任何选题。</p></div></div>
+      <div class="law reveal"><div class="r">IV</div><div><h4>2 · 5 · 15 注意力阶梯 + 逐分钟自审</h4><p>开头精雕细琢，每场戏双重检验（推剧情 + 不滑走），结尾戛然而止或高潮收场。<b>AI 是排除错误答案的催化剂，不是供应商。</b></p></div></div>
+      <div class="law reveal"><div class="r">V</div><div><h4>辨识度是长出来的</h4><p>抓住当下的 <b>S1 赛季</b>窗口期。盯紧三个数据指标：2 秒跳出率、跳出峰值、完播率。三条变现路径，选一条适合你的。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <div class="mark">命笔孟成 · AIGC</div>
+        <p>一套踩了无数坑总结的实战方法论。不教工具，只教怎么想、怎么判断、怎么让你做的东西有人看。</p>
+      </div>
+      <div class="foot__col">
+        <h5>板块 / MODULES</h5>
+        <a href="#m01">01 认知重塑</a><a href="#m02">02 Hybrid 选题</a><a href="#m03">03 选题方法论</a><a href="#m04">04 脚本与结构</a><a href="#m05">05 定位与变现</a>
+      </div>
+      <div class="foot__col">
+        <h5>方法 / TOOLKIT</h5>
+        <a href="#m02">A × B 爆款公式</a><a href="#m03">破圈信号捕捉法</a><a href="#m03">西游记四原则</a><a href="#m04">2·5·15 注意力阶梯</a><a href="#m04">珍珠穿线工作流</a>
+      </div>
+      <div class="foot__col">
+        <h5>出处 / META</h5>
+        <span>RUNTIME 43:56</span><span>MODULES 05</span><span>EDITION 2026.06</span><span>DOC · AIGC-FM-01</span>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <div class="foot__sign">AI 不会替代创作者，<span class="red">但会替代不会用 AI 的创作者。</span></div>
+      <div class="mono">© MMXXVI · 命笔孟成 · ALL RIGHTS RESERVED &nbsp;·&nbsp; END OF TRANSMISSION</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// progress bar
+const pb=document.getElementById('progress');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;pb.style.width=p+'%';},{passive:true});
+
+// reveal on scroll
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.reveal').forEach((el,i)=>{io.observe(el);});
+
+// scroll-spy nav
+const links=[...document.querySelectorAll('.nav__menu a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const spy=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){const id='#'+e.target.id;links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id));}});},{threshold:.2,rootMargin:'-40% 0px -50% 0px'});
+secs.forEach(s=>spy.observe(s));
+
+// mobile menu
+const burger=document.getElementById('burger'),menu=document.getElementById('menu');
+burger.addEventListener('click',()=>menu.classList.toggle('open'));
+menu.addEventListener('click',e=>{if(e.target.tagName==='A')menu.classList.remove('open');});
+
+// custom cursor (desktop)
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const c=document.getElementById('cursor');let x=0,y=0,cx=0,cy=0;
+  addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;});
+  (function loop(){cx+=(x-cx)*.2;cy+=(y-cy)*.2;c.style.left=cx+'px';c.style.top=cy+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,.card,.idx__row,.tag,.btn,.chain .node').forEach(el=>{
+    el.addEventListener('mouseenter',()=>c.classList.add('big'));
+    el.addEventListener('mouseleave',()=>c.classList.remove('big'));
+  });
+}
+</script>
+</body>
+</html>
